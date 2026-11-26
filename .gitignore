@@ -1,0 +1,11 @@
+.agents
+.vscode
+.idea
+.DS_Store
+.codex
+
+server/node_modules
+server/package-lock.json
+server/logs
+server/uploads
+server/.env
