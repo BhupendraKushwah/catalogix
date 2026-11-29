@@ -7,6 +7,10 @@ import morgan from "morgan";
 import requestIp from "request-ip";
 import userAgent from "express-useragent";
 import "./configs/database.config.js";
+import "./configs/environment.config.js";
+
+import Route from "./routes/index.js";
+import { globalLimiter } from "./middlewares/rateLimit.middleware.js";
 
 const PORT = process.env.PORT;
 const app = express();
@@ -16,20 +20,27 @@ const filePath = "server/server.js";
 app.disable("etag");
 app.use(
   cors({
-    exposedHeaders: ["vault", "content-disposition"],
+    exposedHeaders: [
+      "vault",
+      "content-disposition",
+      "retry-after",
+      "ratelimit",
+      "ratelimit-policy",
+    ],
   }),
 );
-app.use(express.json({ limit: "50mb" }));
-app.use(express.urlencoded({ limit: "50mb", extended: true }));
+app.use(express.json({ limit: "10mb" }));
+app.use(express.urlencoded({ limit: "10mb", extended: true }));
 app.use(userAgent.express());
 app.use(requestIp.mw());
 
 if (["development", "test"].includes(process.env.NODE_ENV))
   app.use(morgan("dev"));
 
-app.get("/api", (req, res) => {
-  res.json({ message: "API is running" });
-});
+app.set("trust proxy", 1);
+
+app.use(globalLimiter); // Global Limiter
+app.use("/api", Route);
 
 app.use((req, res) => {
   res.status(404).json({
