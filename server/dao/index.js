@@ -1,12 +1,9 @@
+import LoginTokenDAO from "./loginToken.dao.js";
 import ShopDAO from "./shop.dao.js";
 import UserDAO from "./user.dao.js";
 
 const userDAO = new UserDAO();
 const shopDAO = new ShopDAO();
+const loginTokenDAO = new LoginTokenDAO();
 
-const daos = {
-  userDAO,
-  shopDAO,
-};
-
-export default daos;
+export { userDAO, shopDAO, loginTokenDAO };

@@ -1,7 +1,8 @@
+import Toasty from "../constants/toasty.constant.js";
 class BaseDAO {
   constructor(collection) {
     if (!collection) {
-      throw new Error("Collection is required for BaseDAO");
+      throw new Error(Toasty.DAO.COLLECTION_NOT_FOUND);
     }
 
     this.collection = collection;

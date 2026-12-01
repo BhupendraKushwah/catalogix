@@ -6,16 +6,19 @@ import cors from "cors";
 import morgan from "morgan";
 import requestIp from "request-ip";
 import userAgent from "express-useragent";
-import "./configs/database.config.js";
+import cookieParser from "cookie-parser";
+
 import "./configs/environment.config.js";
+import "./configs/database.config.js";
 
 import Route from "./routes/index.js";
+import logError from "./utils/logger.utils.js";
 import { globalLimiter } from "./middlewares/rateLimit.middleware.js";
 
 const PORT = process.env.PORT;
 const app = express();
 
-const filePath = "server/server.js";
+const filepath = "server/server.js";
 
 app.disable("etag");
 app.use(
@@ -30,6 +33,7 @@ app.use(
   }),
 );
 app.use(express.json({ limit: "10mb" }));
+app.use(cookieParser());
 app.use(express.urlencoded({ limit: "10mb", extended: true }));
 app.use(userAgent.express());
 app.use(requestIp.mw());
@@ -60,9 +64,9 @@ app.use((err, req, res, next) => {
 });
 
 /* -------- Start the server on the specified port -------- */
-app.listen(PORT, () => console.log(`Server started on port ${PORT}`));
+app.listen(PORT, () => console.log(`Server running on ${PORT}`));
 
 /* -------- Global Error Handling -------- */
 process.on("uncaughtException", function (error, name) {
-  log(`${filePath} -> uncaughtException`, error, { name });
+  logError(`${filepath} -> uncaughtException`, error, { name });
 });

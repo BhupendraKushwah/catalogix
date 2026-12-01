@@ -1,3 +1,4 @@
+import mongoose from "mongoose";
 import BaseDAO from "./BaseDAO.js";
 import User from "../models/user.model.js";
 
@@ -7,7 +8,7 @@ class UserDAO extends BaseDAO {
   }
 
   async findByEmail(email, options = {}) {
-    return this.findOne({ email: email.toLowerCase().trim() }, options);
+    return this.findOne({ email}, options);
   }
 
   async getActiveUsers(options = {}) {
@@ -15,7 +16,7 @@ class UserDAO extends BaseDAO {
   }
 
   async emailExists(email, excludeId = null) {
-    const filter = { email: email.toLowerCase().trim() };
+    const filter = { email };
 
     if (excludeId && mongoose.isValidObjectId(excludeId)) {
       filter._id = { $ne: excludeId };

@@ -61,22 +61,6 @@ const userSchema = new mongoose.Schema(
   },
 );
 
-userSchema.pre("save", function (next) {
-  this.fullName = `${this.firstName} ${this.lastName || ""}`.trim();
-  next();
-});
-
-// Also handle updates (findOneAndUpdate / updateOne)
-userSchema.pre(["findOneAndUpdate", "updateOne"], function (next) {
-  const update = this.getUpdate();
-  if (update.firstName || update.lastName) {
-    const firstName = update.firstName ?? this.get("firstName");
-    const lastName = update.lastName ?? this.get("lastName") ?? "";
-    update.fullName = `${firstName} ${lastName}`.trim();
-  }
-  next();
-});
-
 // Indexes
 userSchema.index({ fullName: 1 });
 userSchema.index({ firstName: 1 });

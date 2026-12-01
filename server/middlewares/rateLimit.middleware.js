@@ -1,7 +1,7 @@
 import rateLimit from "express-rate-limit";
-import httpCode from "../constants/https-status.constant.js";
+import HttpStatus from "../constants/http-status.constant.js";
 import { RATE_LIMITS } from "../configs/rateLimit.config.js";
-import Toasty from "../constants/Toasty.constant.js";
+import Toasty from "../constants/toasty.constant.js";
 
 const make = ({ windowMs, limit, message, ...rest }) =>
   rateLimit({
@@ -10,7 +10,7 @@ const make = ({ windowMs, limit, message, ...rest }) =>
     standardHeaders: "draft-7",
     legacyHeaders: false,
     handler: (req, res) => {
-      res.status(httpCode.TOO_MANY_REQUESTS).json({
+      res.status(HttpStatus.TOO_MANY_REQUESTS).json({
         success: false,
         code: "TOO_MANY_REQUESTS",
         message,
