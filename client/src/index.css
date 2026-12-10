@@ -1,0 +1,22 @@
+@import "tailwindcss";
+@theme {
+  /* Brand */
+  --color-primary: #3b1d4a;
+  --color-accent: #ff6b57;
+
+  /* Background */
+  --color-background: #fff6f3;
+
+  /* Surface and borders */
+  --color-surface: #ffffff;
+  --color-rose-light: #f8e6e1;
+  --color-rose-border: #f0dad3;
+
+  /* Text */
+  --color-text-primary: #3b1d4a;
+  --color-text-muted: #6e5a74;
+
+  /* Status */
+  --color-available: #2e7d32;
+  --color-unavailable: #c2331f;
+}

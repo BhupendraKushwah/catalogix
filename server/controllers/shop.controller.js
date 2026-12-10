@@ -1,9 +1,13 @@
 const filepath = "server/controllers/shop.controller.js";
+import { Types } from "mongoose";
 import logError from "../utils/logger.utils.js";
 import Toasty from "../constants/toasty.constant.js";
 import HttpStatus from "../constants/http-status.constant.js";
-import { shopDAO, userDAO } from "../dao/index.js";
+import { categoryDAO, itemDAO, shopDAO, userDAO } from "../dao/index.js";
 import { hashPassword } from "../utils/password.utils.js";
+import handleError from "../utils/error.utils.js";
+
+const { ObjectId } = Types;
 
 const createShop = async (req, res) => {
   const { body } = req;
@@ -125,13 +129,298 @@ const createShop = async (req, res) => {
     if (shop?._id) await shopDAO.deleteById(shop._id);
     if (user?._id) await userDAO.deleteById(user._id);
 
-    logError(`${filepath} -> createShop`, error, { body });
-
-    return res.status(HttpStatus.INTERNAL_SERVER_ERROR).json({
-      success: false,
-      message: Toasty.INTERNAL_SERVER_ERROR || "Internal server error.",
+    handleError(res, filepath, "createShop", error, {
+      body: req.body,
     });
   }
 };
 
-export default { createShop };
+const createShopItems = async (req, res) => {
+  try {
+    console.log(req.params, req.body);
+  } catch (error) {}
+};
+
+const createCategory = async (req, res) => {
+  try {
+    const { categories = [] } = req.body;
+    if (!categories.length || categories.some((c) => !c.name?.trim())) {
+      return res.status(HttpStatus.BAD_REQUEST).json({
+        success: false,
+        message: Toasty.SHOP.REQUIRED_FIELDS_MISSING,
+      });
+    }
+
+    if (categories.some((c) => !c.image?.trim())) {
+      // Need to implement after client req
+    }
+
+    const lastCategory = await categoryDAO.findOne(
+      { shopId: req.shop._id },
+      {
+        sort: "-order",
+        select: "order",
+        lean: true,
+      },
+    );
+
+    const categoryPayload = categories.map((c, idx) => ({
+      shopId: req.shop._id,
+      name: c.name,
+      description: c.description,
+      order: lastCategory ? lastCategory.order + (idx + 1) : idx + 1,
+      isActive: true,
+    }));
+
+    const createdCategories = await categoryDAO.bulkCreate(categoryPayload, {
+      return: true,
+    });
+
+    res.status(HttpStatus.CREATED).send({
+      success: true,
+      message: Toasty.CATEGORIES.CREATED_SUCCESS,
+      data: createdCategories,
+    });
+  } catch (error) {
+    handleError(res, filepath, "createCategory", error, {
+      params: req.params,
+      body: req.body,
+    });
+  }
+};
+
+const updateCategory = async (req, res) => {
+  try {
+    const { categoryId } = req.params;
+    const { name, description, image, isActive } = req.body;
+    const updateData = {};
+
+    if (!ObjectId.isValid(categoryId)) {
+      return res.status(HttpStatus.BAD_REQUEST).json({
+        success: false,
+        message: Toasty.COMMON.INVALID_ID,
+      });
+    }
+
+    if (name !== undefined) {
+      if (typeof name !== "string" || name.trim().length < 2) {
+        return res.status(HttpStatus.UNPROCESSABLE_ENTITY).json({
+          success: false,
+          message: Toasty.CATEGORIES.INVALID_NAME,
+        });
+      }
+
+      updateData.name = name.trim();
+    }
+
+    if (description !== undefined) {
+      updateData.description = description.trim();
+    }
+
+    if (image !== undefined) {
+      updateData.image = image;
+    }
+
+    if (isActive !== undefined) {
+      if (typeof isActive !== "boolean") {
+        return res.status(HttpStatus.UNPROCESSABLE_ENTITY).json({
+          success: false,
+          message: Toasty.CATEGORIES.INVALID_ACTIVE_STATUS,
+        });
+      }
+
+      updateData.isActive = isActive;
+    }
+
+    if (!Object.keys(updateData).length) {
+      return res.status(HttpStatus.BAD_REQUEST).json({
+        success: false,
+        message: Toasty.CATEGORIES.UPDATE_FIELDS_REQUIRED,
+      });
+    }
+
+    // Ensure the logged-in owner belongs to this shop.
+    if (String(req.user.shopId) !== String(req.shop._id)) {
+      return res.status(HttpStatus.FORBIDDEN).json({
+        success: false,
+        message: Toasty.SHOP.ACCESS_DENIED,
+      });
+    }
+
+    const category = await categoryDAO.findOne({
+      _id: new ObjectId(categoryId),
+      shopId: req.shop._id,
+    });
+
+    if (!category) {
+      return res.status(HttpStatus.NOT_FOUND).json({
+        success: false,
+        message: Toasty.CATEGORIES.NOT_FOUND,
+      });
+    }
+
+    // Check duplicate name only when the name is being changed.
+    if (updateData.name) {
+      const existingCategory = await categoryDAO.findOne({
+        shopId: req.shop._id,
+        _id: { $ne: category._id },
+        name: updateData.name,
+      });
+
+      if (existingCategory) {
+        return res.status(HttpStatus.CONFLICT).json({
+          success: false,
+          message: Toasty.CATEGORIES.NAME_ALREADY_EXISTS,
+        });
+      }
+    }
+
+    const data = await categoryDAO.updateById(category._id, updateData, {
+      return: true,
+    });
+
+    return res.status(HttpStatus.OK).json({
+      success: true,
+      message: Toasty.CATEGORIES.UPDATE_SUCCESS,
+      data,
+    });
+  } catch (error) {
+    handleError(res, filepath, "updateCategory", error, {
+      params: req.params,
+      body: req.body,
+    });
+  }
+};
+
+const getCategories = async (req, res) => {
+  try {
+    const filter = { shopId: req.shop._id };
+    if (["true", "false"].includes(req.query.isActive)) {
+      filter.isActive = req.query.isActive === "true";
+    }
+    const categories = await categoryDAO.findAll(filter, { lean: true });
+
+    return res.status(HttpStatus.OK).send({
+      success: true,
+      data: categories,
+    });
+  } catch (error) {
+    handleError(res, filepath, "getCategories", error, {
+      params: req.params,
+      body: req.body,
+    });
+  }
+};
+
+const updateCategoryOrder = async (req, res) => {
+  try {
+    const { categoryIds } = req.body;
+
+    if (
+      !Array.isArray(categoryIds) ||
+      !categoryIds.length ||
+      categoryIds.some((id) => !ObjectId.isValid(id)) ||
+      new Set(categoryIds.map(String)).size !== categoryIds.length
+    ) {
+      return res.status(HttpStatus.UNPROCESSABLE_ENTITY).json({
+        success: false,
+        message: Toasty.CATEGORIES.INVALID_CATEGORY_IDS,
+      });
+    }
+
+    const shopId = req.shop._id;
+
+    const categories = await categoryDAO.findAll({
+      shopId,
+      _id: { $in: categoryIds.map((id) => new ObjectId(id)) },
+    });
+
+    if (categories.length !== categoryIds.length) {
+      return res.status(HttpStatus.BAD_REQUEST).json({
+        success: false,
+        message: Toasty.CATEGORIES.INVALID_CATEGORY_IDS,
+      });
+    }
+
+    const bulkOperations = categoryIds.map((id, index) => ({
+      updateOne: {
+        filter: {
+          _id: new ObjectId(id),
+          shopId,
+        },
+        update: {
+          $set: { order: index + 1 },
+        },
+      },
+    }));
+
+    await categoryDAO.bulkWrite(bulkOperations);
+
+    return res.status(HttpStatus.OK).json({
+      success: true,
+      message: Toasty.CATEGORIES.ORDER_UPDATE_SUCCESS,
+    });
+  } catch (error) {
+    handleError(res, filepath, "updateCategoryOrder", error, {
+      body: req.body,
+    });
+  }
+};
+
+const deleteCategory = async (req, res) => {
+  try {
+    const { categoryId } = req.params;
+
+    if (!ObjectId.isValid(categoryId)) {
+      return res.status(HttpStatus.BAD_REQUEST).json({
+        success: false,
+        message: Toasty.COMMON.INVALID_ID,
+      });
+    }
+
+    const category = await categoryDAO.findOne({
+      _id: new ObjectId(categoryId),
+      shopId: req.shop._id,
+    });
+
+    if (!category) {
+      return res.status(HttpStatus.NOT_FOUND).json({
+        success: false,
+        message: Toasty.CATEGORIES.NOT_FOUND,
+      });
+    }
+
+    // Check whether category has associated items.
+    const hasItems = await itemDAO.exists({
+      shopId: req.shop._id,
+      categoryId: category._id,
+    });
+
+    if (hasItems) {
+      return res.status(HttpStatus.CONFLICT).json({
+        success: false,
+        message: Toasty.CATEGORIES.HAS_ITEMS,
+      });
+    }
+
+    await categoryDAO.deleteById(category._id);
+
+    return res.status(HttpStatus.OK).json({
+      success: true,
+      message: Toasty.CATEGORIES.DELETE_SUCCESS,
+    });
+  } catch (error) {
+    handleError(res, filepath, "deleteCategory", error, {
+      params: req.params,
+    });
+  }
+};
+export default {
+  createShop,
+  createShopItems,
+  createCategory,
+  updateCategory,
+  getCategories,
+  updateCategoryOrder,
+  deleteCategory,
+};

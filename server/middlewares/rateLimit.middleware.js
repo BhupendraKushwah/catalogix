@@ -21,16 +21,16 @@ const make = ({ windowMs, limit, message, ...rest }) =>
 
 export const globalLimiter = make({
   ...RATE_LIMITS.global,
-  message: Toasty.RATE_LIMIT.GLOBAL_LIMIT_EXCEED,
+  message: Toasty.RATE_LIMIT.GLOBAL_LIMIT_EXCEEDED,
 });
 
 export const authLimiter = make({
   ...RATE_LIMITS.auth,
-  message: Toasty.RATE_LIMIT.AUTH_LIMIT_EXCEED,
+  message: Toasty.RATE_LIMIT.AUTH_LIMIT_EXCEEDED,
   skipSuccessfulRequests: true,
 });
 
 export const publicLimiter = make({
   ...RATE_LIMITS.public,
-  message: Toasty.RATE_LIMIT.PUBLIC_LIMIT_EXCEED,
+  message: Toasty.RATE_LIMIT.PUBLIC_LIMIT_EXCEEDED,
 });

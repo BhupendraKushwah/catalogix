@@ -7,7 +7,7 @@ const handleError = (res, filepath, functionName, error, meta = {}) => {
 
   return res.status(HttpStatus.INTERNAL_SERVER_ERROR).json({
     success: false,
-    message: Toasty.INTERNAL_SERVER_ERROR || "Internal server error.",
+    message: Toasty.COMMON.INTERNAL_SERVER_ERROR || "Internal server error.",
   });
 };
 
