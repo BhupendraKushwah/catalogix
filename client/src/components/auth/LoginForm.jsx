@@ -1,0 +1,133 @@
+import { useState } from "react";
+import { useForm } from "react-hook-form";
+import CustomInputField from "@/components/common/custom-fields/CustomInputField";
+import toasty from "@/utils/toasty.utils";
+import { Link } from "react-router-dom";
+
+const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const mobileRegex = /^[6-9]\d{9}$/;
+
+const LoginForm = () => {
+  const [loading, setLoading] = useState(false);
+
+  const { handleSubmit, control, register } = useForm({
+    mode: "onTouched",
+    defaultValues: {
+      rememberMe: false,
+      identifier: "",
+      password: "",
+    },
+  });
+
+  const onSubmit = async (values) => {
+    setLoading(true);
+
+    try {
+      const identifier = values.identifier.trim().replace(/\s/g, "");
+
+      const payload = {
+        emailId: identifier.includes("@")
+          ? identifier.toLowerCase()
+          : undefined,
+        mobile: identifier.includes("@") ? undefined : identifier,
+        password: values.password,
+        rememberMe: values.rememberMe,
+      };
+
+      // TODO: Connect login API.
+      console.log("Login payload:", payload);
+    } catch (error) {
+      toasty.error(error.message || "Something went wrong.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <div className="w-full">
+      <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-5">
+        <CustomInputField
+          control={control}
+          name="identifier"
+          label="Mobile Number or Email"
+          rules={{
+            required: "Mobile number or email is required.",
+            validate: (value) => {
+              const normalized = value.trim().replace(/\s/g, "");
+
+              return (
+                emailRegex.test(normalized) ||
+                mobileRegex.test(normalized) ||
+                "Enter a valid mobile number or email."
+              );
+            },
+          }}
+          placeholder="98765 43210 or you@shop.com"
+          autoComplete="username"
+        />
+
+        <CustomInputField
+          control={control}
+          name="password"
+          label="Password"
+          type="password"
+          rules={{ required: "Password is required." }}
+          placeholder="Enter your password"
+          autoComplete="current-password"
+        />
+
+        <div className="flex justify-between">
+          <div>
+            <label className="flex cursor-pointer items-start gap-2.5 text-xs leading-5 text-text-muted">
+              <input
+                type="checkbox"
+                {...register("rememberMe")}
+                className="mt-0.5 size-4 shrink-0 accent-accent"
+              />
+              <span>Remember me </span>
+            </label>
+          </div>
+          <button
+            type="button"
+            className="text-sm font-semibold text-link"
+            onClick={() => toasty.info("Password reset is coming soon.")}
+          >
+            Forgot password?
+          </button>
+        </div>
+
+        <button
+          type="submit"
+          disabled={loading}
+          className="w-full rounded-xl bg-accent px-4 py-3.5 text-sm font-bold text-primary transition hover:brightness-95 disabled:opacity-60"
+        >
+          {loading ? "Please wait..." : "Login"}
+        </button>
+
+        <div className="flex items-center gap-3 text-xs text-text-muted">
+          <span className="h-px flex-1 bg-rose-border" />
+          OR
+          <span className="h-px flex-1 bg-rose-border" />
+        </div>
+
+        <button
+          type="button"
+          onClick={() => toasty.info("Mobile OTP login is coming soon.")}
+          className="w-full rounded-xl border border-field bg-surface px-4 py-3 text-sm font-semibold text-text-primary transition hover:bg-rose-light"
+        >
+          <i className="ph ph-phone mr-2" />
+          Continue with Mobile OTP
+        </button>
+
+        <p className="pt-2 text-center text-sm text-text-muted">
+          Don't have an account?{" "}
+          <Link to="/signup" className="font-semibold text-link">
+            Create account
+          </Link>
+        </p>
+      </form>
+    </div>
+  );
+};
+
+export default LoginForm;

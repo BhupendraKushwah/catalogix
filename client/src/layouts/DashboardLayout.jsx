@@ -1,5 +1,5 @@
 import { NavLink, Outlet } from "react-router-dom";
-
+import Loader, { QRSpinner } from "@/components/common/Loader";
 const navigation = [
   { label: "Overview", path: "/dashboard" },
   { label: "Categories", path: "/dashboard/categories" },
@@ -33,7 +33,8 @@ function DashboardLayout() {
       </aside>
 
       <main className="min-w-0 flex-1 p-6">
-        <Outlet />
+        <Loader fullScreen={false} label="Loading your menu" delay={200} />
+        <QRSpinner size={20} />
       </main>
     </div>
   );

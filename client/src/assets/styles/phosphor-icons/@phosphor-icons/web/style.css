@@ -1,0 +1,9 @@
+/**
+ * Original Package: /npm/@phosphor-icons/web@2.1.1
+ *
+ * Do NOT use SRI with dynamically generated files! More information: https://www.jsdelivr.com/using-sri-with-dynamic-files
+ */
+
+@import "./regular/style.css";
+@import "./fill/style.css";
+@import "./bold/style.css";
