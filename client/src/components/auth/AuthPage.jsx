@@ -16,7 +16,7 @@ const AuthPage = () => {
   const activeTab = location.pathname === "/signup" ? "signup" : "login";
 
   return (
-    <main className="grid min-h-screen grid-cols-1 bg-background lg:h-screen lg:min-h-0 lg:grid-cols-[5fr_6fr] lg:overflow-hidden">
+    <main className="grid min-h-dvh grid-cols-1 bg-background lg:h-dvh lg:min-h-0 lg:grid-cols-[5fr_6fr] lg:overflow-hidden">
       {/* Branding Section */}
       <aside className="flex flex-col justify-between gap-10 rounded-b-2xl bg-(--color-primary) px-6 py-7 text-background sm:px-10 sm:py-10 lg:sticky lg:top-0 lg:h-screen lg:rounded-none lg:px-11">
         <div className="flex items-center gap-3">
@@ -52,7 +52,7 @@ const AuthPage = () => {
       </aside>
 
       {/* Authentication Section */}
-      <section className="flex min-h-screen items-start justify-center px-4 py-8 sm:px-8 lg:h-screen lg:min-h-0 lg:overflow-y-auto lg:py-10">
+      <section className="flex min-w-0 items-center justify-center px-4 py-8 sm:px-8 lg:h-screen lg:overflow-y-auto lg:py-10">
         <div className="my-auto w-full max-w-110">
           <div aria-live="polite">
             <h1 className="text-3xl font-bold leading-tight text-text-primary">

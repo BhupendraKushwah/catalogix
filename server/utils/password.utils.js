@@ -14,3 +14,11 @@ export const comparePassword = async (password, hashedPassword) => {
 export const generateRandomString = (length) => {
   return crypto.randomBytes(length).toString("hex");
 };
+
+export const generateOTP = () => {
+  return crypto.randomInt(100000, 1000000).toString();
+};
+
+export const hashOTP = (otp) => {
+  return crypto.createHash("sha256").update(otp).digest("hex");
+};

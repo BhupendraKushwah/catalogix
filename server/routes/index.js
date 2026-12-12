@@ -7,5 +7,4 @@ const router = express.Router();
 router.use("/auth", authRoute);
 router.use("/shop", shopRoute);
 
-
 export default router;

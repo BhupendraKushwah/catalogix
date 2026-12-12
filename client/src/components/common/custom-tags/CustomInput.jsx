@@ -39,7 +39,7 @@ const InputField = forwardRef(
       <div className={`custom-field ${className}`}>
         {/* Label row: error isi line me, isliye layout shift nahi hota */}
         {(label || error) && (
-          <div className="mb-1.5 flex min-h-[1.25rem] items-baseline justify-between gap-3">
+          <div className="flex min-h-5 items-baseline justify-between gap-3">
             {label ? (
               <label htmlFor={id} className="shrink-0">
                 {label}

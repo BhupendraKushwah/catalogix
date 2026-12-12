@@ -1,11 +1,11 @@
 const filepath = "server/controllers/shop.controller.js";
 import { Types } from "mongoose";
-import logError from "../utils/logger.utils.js";
 import Toasty from "../constants/toasty.constant.js";
 import HttpStatus from "../constants/http-status.constant.js";
 import { categoryDAO, itemDAO, shopDAO, userDAO } from "../dao/index.js";
 import { hashPassword } from "../utils/password.utils.js";
 import handleError from "../utils/error.utils.js";
+import { verifyEmailVerificationToken } from "../utils/token.utils.js";
 
 const { ObjectId } = Types;
 
@@ -23,71 +23,91 @@ const createShop = async (req, res) => {
       city,
       pincode,
       mobile,
-      email,
       password,
+      verificationToken,
     } = body;
 
+    const email = body.email?.trim().toLowerCase();
+
     const requiredFields = [
-      "ownerName",
-      "shopName",
-      "shopType",
-      "shopAddress",
-      "city",
-      "pincode",
-      "mobile",
-      "email",
-      "password",
+      ownerName,
+      shopName,
+      shopType,
+      shopAddress,
+      city,
+      pincode,
+      mobile,
+      email,
+      password,
     ];
 
-    const missingFields = requiredFields.filter(
-      (field) => !req.body?.[field]?.toString().trim(),
-    );
-
-    if (missingFields.length) {
+    if (requiredFields.some((field) => !String(field ?? "").trim())) {
       return res.status(HttpStatus.BAD_REQUEST).json({
         success: false,
         message: Toasty.SHOP.REQUIRED_FIELDS_MISSING,
       });
     }
 
-    const isEmailExists = await userDAO.emailExists(String(email));
+    if (!verificationToken) {
+      return res.status(HttpStatus.BAD_REQUEST).json({
+        success: false,
+        message: Toasty.EMAIL.VERIFICATION_REQUIRED,
+      });
+    }
+
+    let decoded;
+
+    try {
+      decoded = verifyEmailVerificationToken(verificationToken);
+    } catch {
+      return res.status(HttpStatus.UNAUTHORIZED).json({
+        success: false,
+        message: Toasty.EMAIL.VERIFICATION_TOKEN_INVALID,
+      });
+    }
+
+    if (decoded.purpose !== "EMAIL_VERIFICATION" || decoded.email !== email) {
+      return res.status(HttpStatus.UNAUTHORIZED).json({
+        success: false,
+        message: Toasty.EMAIL.VERIFICATION_TOKEN_INVALID,
+      });
+    }
+
+    const isEmailExists = await userDAO.emailExists(email);
 
     if (isEmailExists) {
-      return res.status(HttpStatus.BAD_REQUEST).json({
+      return res.status(HttpStatus.CONFLICT).json({
         success: false,
         message: Toasty.SHOP.EMAIL_ALREADY_EXISTS,
       });
     }
+
+    const normalizedMobile = String(mobile).trim();
+
     const isMobileExists = await userDAO.exists(
-      {
-        contact: String(mobile),
-      },
+      { contact: normalizedMobile },
       { _id: 1 },
     );
 
     if (isMobileExists) {
-      return res.status(HttpStatus.BAD_REQUEST).json({
+      return res.status(HttpStatus.CONFLICT).json({
         success: false,
         message: Toasty.SHOP.MOBILE_ALREADY_EXISTS,
       });
     }
 
-    const allowedShopType = ["RESTAURANT", "RETAIL", "SERVICE", "OTHER"];
+    const allowedShopTypes = ["RESTAURANT", "RETAIL", "SERVICE", "OTHER"];
 
-    const isValidShopType = allowedShopType.includes(shopType);
-
-    if (!isValidShopType) {
+    if (!allowedShopTypes.includes(shopType)) {
       return res.status(HttpStatus.BAD_REQUEST).json({
         success: false,
         message: Toasty.SHOP.INVALID_SHOP_TYPE,
       });
     }
 
-    // Password hashing
     const hashedPassword = await hashPassword(password);
-
-    // Owner name
-    const nameParts = ownerName.trim().split(/\s+/);
+    const normalizedOwnerName = ownerName.trim();
+    const nameParts = normalizedOwnerName.split(/\s+/);
 
     const shopObj = {
       shopName: shopName.trim(),
@@ -95,42 +115,47 @@ const createShop = async (req, res) => {
       address: shopAddress.trim(),
       city: city.trim(),
       pincode: String(pincode).trim(),
-      mobile: String(mobile).trim(),
+      mobile: normalizedMobile,
       isActive: true,
     };
 
     const userObj = {
       firstName: nameParts[0],
       lastName: nameParts.slice(1).join(" "),
-      fullName: ownerName.trim(),
-      email: email.trim().toLowerCase(),
+      fullName: normalizedOwnerName,
+      email,
       password: hashedPassword,
-      contact: String(mobile).trim(),
+      contact: normalizedMobile,
       role: "OWNER",
       isActive: true,
     };
 
     shop = await shopDAO.create(shopObj);
-
-    user = await userDAO.create({ ...userObj, shopId: shop._id });
+    user = await userDAO.create({
+      ...userObj,
+      shopId: shop._id,
+    });
 
     const userResponse = user.toObject();
     delete userResponse.password;
 
-    res.status(HttpStatus.CREATED).send({
+    return res.status(HttpStatus.CREATED).json({
       success: true,
       message: Toasty.SHOP.CREATED_SUCCESS,
       data: {
-        shop: shop,
+        shop,
         user: userResponse,
       },
     });
   } catch (error) {
-    if (shop?._id) await shopDAO.deleteById(shop._id);
     if (user?._id) await userDAO.deleteById(user._id);
+    if (shop?._id) await shopDAO.deleteById(shop._id);
 
     handleError(res, filepath, "createShop", error, {
-      body: req.body,
+      body: {
+        email: body.email,
+        shopName: body.shopName,
+      },
     });
   }
 };
@@ -147,7 +172,7 @@ const createCategory = async (req, res) => {
     if (!categories.length || categories.some((c) => !c.name?.trim())) {
       return res.status(HttpStatus.BAD_REQUEST).json({
         success: false,
-        message: Toasty.SHOP.REQUIRED_FIELDS_MISSING,
+        message: Toasty.CATEGORIES.REQUIRED_FIELDS_MISSING,
       });
     }
 

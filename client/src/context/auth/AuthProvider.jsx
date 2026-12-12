@@ -23,7 +23,11 @@ const AuthProvider = ({ children }) => {
         loading: false,
       });
     } catch (error) {
-      console.log(error);
+      console.log(
+        error.response?.data?.message ||
+          error.message ||
+          "Something went wrong.",
+      );
       localStorage.removeItem("accessToken");
 
       updateAuth({

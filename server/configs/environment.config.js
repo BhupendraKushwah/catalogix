@@ -1,4 +1,14 @@
-const requiredEnv = ["NODE_ENV", "MONGO_URI", "DB_NAME"];
+const requiredEnv = [
+  "NODE_ENV",
+  "MONGO_URI",
+  "DB_NAME",
+  "ACCESS_TOKEN_SECRET",
+  "MAIL_HOST",
+  "MAIL_PORT",
+  "MAIL_USER",
+  "MAIL_PASS",
+  "MAIL_FROM",
+];
 
 const missingEnv = requiredEnv.filter((key) => !process.env[key]?.trim());
 

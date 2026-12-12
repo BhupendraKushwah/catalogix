@@ -28,6 +28,7 @@ const Toasty = {
     OWNER_NOT_ACTIVE:
       "Your account is inactive. Please contact the administrator.",
     SHOP_NOT_ACTIVE: "This shop is inactive. Please contact the administrator.",
+    LOGIN_SUCCESS: "Login successfully.",
   },
 
   SHOP: {
@@ -73,6 +74,34 @@ const Toasty = {
     UPDATE_SUCCESS: "Item updated successfully.",
     DELETE_SUCCESS: "Item deleted successfully.",
     ORDER_UPDATE_SUCCESS: "Item order updated successfully.",
+  },
+  OTP: {
+    SENT_SUCCESS: "Verification code sent successfully.",
+    VERIFIED_SUCCESS: "OTP verified successfully.",
+
+    INVALID: "Invalid verification code. Please try again.",
+    EXPIRED: "Verification code has expired. Please request a new one.",
+    VERIFICATION_FAILED: "OTP verification failed. Please try again.",
+
+    RESEND_WAIT: "Please wait before requesting another OTP.",
+    RESEND_LIMIT_EXCEEDED:
+      "Maximum OTP resend attempts reached. Please try again later.",
+    ATTEMPTS_EXCEEDED:
+      "Maximum verification attempts reached. Please request a new OTP.",
+
+    REQUIRED: "Verification code is required.",
+    EMAIL_REQUIRED: "Email address is required.",
+  },
+
+  EMAIL: {
+    INVALID: "Please provide a valid email address.",
+    ALREADY_EXISTS: "Email address is already registered.",
+    SENT_SUCCESS: "Email sent successfully.",
+    SEND_FAILED: "Unable to send email. Please try again.",
+
+    VERIFICATION_REQUIRED: "Please verify your email before registering.",
+    VERIFICATION_TOKEN_INVALID:
+      "Email verification is invalid or has expired. Please verify your email again.",
   },
 };
 

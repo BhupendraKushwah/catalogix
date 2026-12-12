@@ -2,12 +2,12 @@ import { useState } from "react";
 import { useForm } from "react-hook-form";
 import CustomInputField from "@/components/common/custom-fields/CustomInputField";
 import toasty from "@/utils/toasty.utils";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
+import axios from "@/services/api/axios";
+import OtpModal from "./OtpModal";
 
 const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const mobileRegex = /^[6-9]\d{9}$/;
-
-const labelClass = "mb-1.5 block text-sm font-semibold text-text-primary";
 
 const inputRules = {
   ownerName: {
@@ -65,13 +65,20 @@ const inputRules = {
 };
 
 const SignupForm = () => {
-  const [loading, setLoading] = useState(false);
+  const [sendingOtp, setSendingOtp] = useState(false);
+  const [registering, setRegistering] = useState(false);
+  const [showOtpModal, setShowOtpModal] = useState(false);
+  const [verifying, setVerifying] = useState(false);
+  const [resending, setResending] = useState(false);
+
+  const navigate = useNavigate();
 
   const {
     handleSubmit,
     control,
     register,
     watch,
+    getValues,
     formState: { errors },
   } = useForm({
     mode: "onTouched",
@@ -100,8 +107,8 @@ const SignupForm = () => {
 
   const passwordStrength = ["bg-unavailable", "bg-amber-500", "bg-available"];
 
-  const onSubmit = async (values) => {
-    setLoading(true);
+  const onSubmit = async (values, verificationToken) => {
+    setRegistering(true);
 
     try {
       const payload = {
@@ -114,14 +121,102 @@ const SignupForm = () => {
         mobile: values.mobile.replace(/\s/g, ""),
         email: values.email.trim().toLowerCase(),
         password: values.password,
+        verificationToken,
       };
 
-      // TODO: Connect createShop API.
-      console.log("Signup payload:", payload);
+      const { data } = await axios.post("/shop/register", payload);
+
+      if (!data.success) {
+        throw new Error(data.message || "Registration failed.");
+      }
+
+      toasty.success(data.message);
+      navigate("/login", { replace: true });
     } catch (error) {
-      toasty.error(error.message || "Something went wrong.");
+      toasty.error(
+        error.response?.data?.message ||
+          error.message ||
+          "Something went wrong.",
+      );
     } finally {
-      setLoading(false);
+      setRegistering(false);
+    }
+  };
+
+  const onSendOtp = async (values) => {
+    setSendingOtp(true);
+
+    try {
+      const email = values.email.trim().toLowerCase();
+
+      const { data } = await axios.post("/auth/send-otp", {
+        email,
+      });
+
+      if (!data.success) {
+        throw new Error(data.message || "Login failed.");
+      }
+      setShowOtpModal(true);
+    } catch (error) {
+      toasty.error(
+        error.response?.data?.message ||
+          error.message ||
+          "Something went wrong.",
+      );
+    } finally {
+      setSendingOtp(false);
+    }
+  };
+
+  const handleVerifyOTP = async (otp) => {
+    try {
+      setVerifying(true);
+
+      const email = getValues("email").trim().toLowerCase();
+
+      const { data } = await axios.post("/auth/verify-otp", {
+        email,
+        otp,
+      });
+
+      if (!data.success || !data.verificationToken) {
+        throw new Error("Email verification failed.");
+      }
+
+      setShowOtpModal(false);
+      await onSubmit(getValues(), data.verificationToken);
+    } catch (error) {
+      toasty.error(
+        error.response?.data?.message ||
+          error.message ||
+          "Something went wrong.",
+      );
+    } finally {
+      setVerifying(false);
+    }
+  };
+
+  const handleResendOTP = async () => {
+    try {
+      setResending(true);
+
+      const { data } = await axios.post("/auth/send-otp", {
+        email: getValues("email").trim().toLowerCase(),
+      });
+
+      if (!data.success) {
+        throw new Error(data.message || "Unable to resend OTP.");
+      }
+
+      toasty.success("OTP sent successfully.");
+    } catch (error) {
+      toasty.error(
+        error.response?.data?.message ||
+          error.message ||
+          "Unable to resend OTP.",
+      );
+    } finally {
+      setResending(false);
     }
   };
 
@@ -133,205 +228,226 @@ const SignupForm = () => {
     ) : null;
 
   return (
-    <form
-      onSubmit={handleSubmit(onSubmit)}
-      noValidate
-      className="w-full space-y-5"
-    >
-      {/* Owner Details */}
-      <div className="space-y-4">
-        <CustomInputField
-          control={control}
-          name="ownerName"
-          label="Owner Name"
-          rules={inputRules.ownerName}
-          placeholder="Enter your full name"
-          autoComplete="name"
-        />
-
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+    <>
+      <form
+        onSubmit={handleSubmit(onSendOtp)}
+        noValidate
+        className="w-full space-y-5"
+      >
+        {/* Owner Details */}
+        <div className="space-y-4">
           <CustomInputField
             control={control}
-            name="mobile"
-            label="Mobile Number"
-            rules={inputRules.mobile}
-            placeholder="98765 43210"
-            type="tel"
-            autoComplete="tel"
+            name="ownerName"
+            label="Owner Name"
+            rules={inputRules.ownerName}
+            placeholder="Enter your full name"
+            autoComplete="name"
           />
 
-          <CustomInputField
-            control={control}
-            name="email"
-            label="Email Address"
-            rules={inputRules.email}
-            placeholder="you@shop.com"
-            type="email"
-            autoComplete="email"
-          />
-        </div>
-      </div>
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <CustomInputField
+              control={control}
+              name="mobile"
+              label="Mobile Number"
+              rules={inputRules.mobile}
+              placeholder="98765 43210"
+              type="tel"
+              autoComplete="tel"
+            />
 
-      <div className="border-t border-rose-border" />
-
-      {/* Business Details */}
-      <div className="space-y-4">
-        <CustomInputField
-          control={control}
-          name="shopName"
-          label="Business Name"
-          rules={inputRules.shopName}
-          placeholder="Enter your business name"
-          autoComplete="organization"
-        />
-
-        <div>
-          <label htmlFor="shopType" className={labelClass}>
-            Business Type
-          </label>
-          <select
-            id="shopType"
-            {...register("shopType", {
-              required: "Business type is required.",
-            })}
-            className="w-full rounded-xl border border-field bg-surface px-3.5 py-3 text-sm text-text-primary outline-none transition focus:border-[var(--color-focus)] focus:ring-[3px] focus:ring-[var(--color-focus)]/20"
-          >
-            <option value="RESTAURANT">Restaurant / Cafe</option>
-            <option value="RETAIL">Retail Store</option>
-            <option value="SERVICE">Service Business</option>
-            <option value="OTHER">Other</option>
-          </select>
-          {renderError("shopType")}
+            <CustomInputField
+              control={control}
+              name="email"
+              label="Email Address"
+              rules={inputRules.email}
+              placeholder="you@shop.com"
+              type="email"
+              autoComplete="email"
+            />
+          </div>
         </div>
 
-        <CustomInputField
-          control={control}
-          name="shopAddress"
-          label="Business Address"
-          rules={inputRules.shopAddress}
-          placeholder="Enter your complete business address"
-          autoComplete="street-address"
-        />
+        <div className="border-t border-rose-border" />
 
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        {/* Business Details */}
+        <div className="space-y-4">
           <CustomInputField
             control={control}
-            name="city"
-            label="City"
-            rules={inputRules.city}
-            placeholder="Enter city"
-            autoComplete="address-level2"
+            name="shopName"
+            label="Business Name"
+            rules={inputRules.shopName}
+            placeholder="Enter your business name"
+            autoComplete="organization"
           />
 
-          <CustomInputField
-            control={control}
-            name="pincode"
-            label="PIN Code"
-            rules={inputRules.pincode}
-            placeholder="462001"
-            autoComplete="postal-code"
-            maxLength={6}
-          />
-        </div>
-      </div>
-
-      <div className="border-t border-rose-border" />
-
-      {/* Password */}
-      <div className="space-y-4">
-        <div>
-          <CustomInputField
-            control={control}
-            name="password"
-            label="Password"
-            type="password"
-            rules={inputRules.password}
-            placeholder="Minimum 8 characters"
-            autoComplete="new-password"
-          />
-
-          <div className="mt-2 flex gap-1.5">
-            {[0, 1, 2].map((item) => (
-              <span
-                key={item}
-                className={`h-1 flex-1 rounded-full transition-colors ${
-                  item < passwordScore
-                    ? passwordStrength[passwordScore - 1]
-                    : "bg-rose-border"
-                }`}
-              />
-            ))}
+          <div>
+            <label
+              htmlFor="shopType"
+              className="mb-1.5 block text-sm font-semibold text-text-primary"
+            >
+              Business Type
+            </label>
+            <select
+              id="shopType"
+              {...register("shopType", {
+                required: "Business type is required.",
+              })}
+              className="w-full rounded-xl border border-field bg-surface px-3.5 py-3 text-sm text-text-primary outline-none transition focus:border-[var(--color-focus)] focus:ring-[3px] focus:ring-[var(--color-focus)]/20"
+            >
+              <option value="RESTAURANT">Restaurant / Cafe</option>
+              <option value="RETAIL">Retail Store</option>
+              <option value="SERVICE">Service Business</option>
+              <option value="OTHER">Other</option>
+            </select>
+            {renderError("shopType")}
           </div>
 
-          <p className="mt-1.5 text-xs text-text-muted">
-            Use at least 8 characters with letters and numbers.
-          </p>
+          <CustomInputField
+            control={control}
+            name="shopAddress"
+            label="Business Address"
+            rules={inputRules.shopAddress}
+            placeholder="Enter your complete business address"
+            autoComplete="street-address"
+          />
+
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <CustomInputField
+              control={control}
+              name="city"
+              label="City"
+              rules={inputRules.city}
+              placeholder="Enter city"
+              autoComplete="address-level2"
+            />
+
+            <CustomInputField
+              control={control}
+              name="pincode"
+              label="PIN Code"
+              rules={inputRules.pincode}
+              placeholder="462001"
+              autoComplete="postal-code"
+              maxLength={6}
+            />
+          </div>
         </div>
 
-        <CustomInputField
-          control={control}
-          name="confirmPassword"
-          label="Confirm Password"
-          type="password"
-          rules={{
-            required: "Please confirm your password.",
-            validate: (value) =>
-              value === password || "Passwords do not match.",
-          }}
-          placeholder="Re-enter your password"
-          autoComplete="new-password"
-        />
-      </div>
+        <div className="border-t border-rose-border" />
 
-      {/* Terms */}
-      <div>
-        <label className="flex cursor-pointer items-start gap-2.5 text-xs leading-5 text-text-muted">
-          <input
-            type="checkbox"
-            {...register("termsAccepted", {
-              required: "Please accept the terms to continue.",
-            })}
-            className="mt-0.5 size-4 shrink-0 accent-accent"
+        {/* Password */}
+        <div className="space-y-4">
+          <div>
+            <CustomInputField
+              control={control}
+              name="password"
+              label="Password"
+              type="password"
+              rules={inputRules.password}
+              placeholder="Minimum 8 characters"
+              autoComplete="new-password"
+            />
+
+            <div className="mt-2 flex gap-1.5">
+              {[0, 1, 2].map((item) => (
+                <span
+                  key={item}
+                  className={`h-1 flex-1 rounded-full transition-colors ${
+                    item < passwordScore
+                      ? passwordStrength[passwordScore - 1]
+                      : "bg-rose-border"
+                  }`}
+                />
+              ))}
+            </div>
+
+            <p className="mt-1.5 text-xs text-text-muted">
+              Use at least 8 characters with letters and numbers.
+            </p>
+          </div>
+
+          <CustomInputField
+            control={control}
+            name="confirmPassword"
+            label="Confirm Password"
+            type="password"
+            rules={{
+              required: "Please confirm your password.",
+              validate: (value) =>
+                value === password || "Passwords do not match.",
+            }}
+            placeholder="Re-enter your password"
+            autoComplete="new-password"
           />
-          <span>
-            I agree to the{" "}
-            <a
-              href="/terms"
+        </div>
+
+        {/* Terms */}
+        <div>
+          <label className="flex cursor-pointer items-start gap-2.5 text-xs leading-5 text-text-muted">
+            <input
+              type="checkbox"
+              {...register("termsAccepted", {
+                required: "Please accept the terms to continue.",
+              })}
+              className="mt-0.5 size-4 shrink-0 accent-accent"
+            />
+            <span>
+              I agree to the{" "}
+              <a
+                href="/terms"
+                className="font-semibold text-link hover:underline"
+              >
+                Terms of Service
+              </a>{" "}
+              and{" "}
+              <a
+                href="/privacy"
+                className="font-semibold text-link hover:underline"
+              >
+                Privacy Policy
+              </a>
+              .
+            </span>
+          </label>
+          {renderError("termsAccepted")}
+        </div>
+
+        {/* Submit */}
+        <div className="space-y-4">
+          <button
+            type="submit"
+            disabled={sendingOtp || registering}
+            className="w-full rounded-xl bg-accent px-4 py-3.5 text-sm font-bold text-primary transition hover:brightness-95 disabled:cursor-not-allowed disabled:opacity-60"
+          >
+            {sendingOtp
+              ? "Sending OTP..."
+              : registering
+                ? "Creating Account..."
+                : "Create Account"}
+          </button>
+
+          <p className="text-center text-sm text-text-muted">
+            Already have an account?{" "}
+            <Link
+              to="/login"
               className="font-semibold text-link hover:underline"
             >
-              Terms of Service
-            </a>{" "}
-            and{" "}
-            <a
-              href="/privacy"
-              className="font-semibold text-link hover:underline"
-            >
-              Privacy Policy
-            </a>
-            .
-          </span>
-        </label>
-        {renderError("termsAccepted")}
-      </div>
-
-      {/* Submit */}
-      <div className="space-y-4">
-        <button
-          type="submit"
-          disabled={loading}
-          className="w-full rounded-xl bg-accent px-4 py-3.5 text-sm font-bold text-primary transition hover:brightness-95 disabled:cursor-not-allowed disabled:opacity-60"
-        >
-          {loading ? "Creating Account..." : "Create Account"}
-        </button>
-
-        <p className="text-center text-sm text-text-muted">
-          Already have an account?{" "}
-          <Link to="/login" className="font-semibold text-link hover:underline">
-            Login
-          </Link>
-        </p>
-      </div>
-    </form>
+              Login
+            </Link>
+          </p>
+        </div>
+      </form>
+      <OtpModal
+        isOpen={showOtpModal}
+        onClose={() => setShowOtpModal(false)}
+        email={getValues("email").trim().toLowerCase()}
+        onVerify={handleVerifyOTP}
+        onResend={handleResendOTP}
+        loading={verifying}
+        resendLoading={resending}
+      />
+    </>
   );
 };
 

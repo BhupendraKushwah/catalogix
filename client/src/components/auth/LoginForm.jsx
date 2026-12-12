@@ -48,6 +48,7 @@ const LoginForm = () => {
         loading: false,
       });
 
+      toasty.success(data.message);
       navigate("/", { replace: true });
     } catch (error) {
       toasty.error(
@@ -59,8 +60,9 @@ const LoginForm = () => {
       setLoading(false);
     }
   };
+
   return (
-    <div className="w-full">
+    <div className="w-full min-w-0">
       <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-5">
         <CustomInputField
           control={control}
@@ -92,20 +94,19 @@ const LoginForm = () => {
           autoComplete="current-password"
         />
 
-        <div className="flex justify-between">
-          <div>
-            <label className="flex cursor-pointer items-start gap-2.5 text-xs leading-5 text-text-muted">
-              <input
-                type="checkbox"
-                {...register("rememberMe")}
-                className="mt-0.5 size-4 shrink-0 accent-accent"
-              />
-              <span>Remember me </span>
-            </label>
-          </div>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <label className="flex cursor-pointer items-center gap-2 text-xs text-text-muted">
+            <input
+              type="checkbox"
+              {...register("rememberMe")}
+              className="size-4 shrink-0 accent-accent"
+            />
+            <span>Remember me</span>
+          </label>
+
           <button
             type="button"
-            className="text-sm font-semibold text-link"
+            className="text-xs font-semibold text-link sm:text-sm"
             onClick={() => toasty.info("Password reset is coming soon.")}
           >
             Forgot password?
@@ -115,27 +116,27 @@ const LoginForm = () => {
         <button
           type="submit"
           disabled={loading}
-          className="w-full rounded-xl bg-accent px-4 py-3.5 text-sm font-bold text-primary transition hover:brightness-95 disabled:opacity-60"
+          className="w-full rounded-xl bg-accent px-4 py-3.5 text-sm font-bold text-primary transition hover:brightness-95 disabled:cursor-not-allowed disabled:opacity-60"
         >
           {loading ? "Please wait..." : "Login"}
         </button>
 
         <div className="flex items-center gap-3 text-xs text-text-muted">
           <span className="h-px flex-1 bg-rose-border" />
-          OR
+          <span>OR</span>
           <span className="h-px flex-1 bg-rose-border" />
         </div>
 
         <button
           type="button"
           onClick={() => toasty.info("Mobile OTP login is coming soon.")}
-          className="w-full rounded-xl border border-field bg-surface px-4 py-3 text-sm font-semibold text-text-primary transition hover:bg-rose-light"
+          className="flex w-full items-center justify-center gap-2 rounded-xl border border-field bg-surface px-4 py-3 text-sm font-semibold text-text-primary transition hover:bg-rose-light"
         >
-          <i className="ph ph-phone mr-2" />
+          <i className="ph ph-phone text-base" />
           Continue with Mobile OTP
         </button>
 
-        <p className="pt-2 text-center text-sm text-text-muted">
+        <p className="pt-1 text-center text-sm text-text-muted">
           Don't have an account?{" "}
           <Link to="/signup" className="font-semibold text-link">
             Create account
