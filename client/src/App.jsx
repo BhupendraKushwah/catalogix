@@ -1,19 +1,18 @@
+import { lazy } from "react";
 import { Toaster } from "react-hot-toast";
-import AppRouter from "./routes";
-import AuthProvider from "./context/auth/AuthProvider";
 
-/* 
--- add auth handler
--- use redis to fetch menu for public
- */
+const AppRouter = lazy(() => import("./routes"));
+const ErrorBoundary = lazy(() => import("./ErrorBoundary"));
+const AuthProvider = lazy(() => import("./context/auth/AuthProvider"));
+
 function App() {
   return (
-    <>
+    <ErrorBoundary>
       <AuthProvider>
         <AppRouter />
         <Toaster />
       </AuthProvider>
-    </>
+    </ErrorBoundary>
   );
 }
 

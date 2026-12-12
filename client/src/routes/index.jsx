@@ -9,16 +9,14 @@ import useAuth from "@/context/auth/useAuth";
 import PublicRoutes from "./PublicRoutes";
 import PrivateRoutes from "./PrivateRoutes";
 import Loader from "@/components/common/Loader";
-
-// import ErrorPage from "@/pages/ErrorPage";
-// import NotFoundPage from "@/pages/NotFoundPage";
+import { RouterErrorBoundary } from "@/ErrorBoundary";
 
 const createAppRouter = (isAuthenticated) => {
   const routes = isAuthenticated ? PrivateRoutes : PublicRoutes;
 
   return createBrowserRouter([
     {
-      errorElement: <>ErrorPage</>,
+      errorElement: <RouterErrorBoundary />,
       children: [
         ...routes,
         {
