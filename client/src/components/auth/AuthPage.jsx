@@ -1,5 +1,6 @@
 import { lazy, Suspense } from "react";
 import { useLocation } from "react-router-dom";
+import Loader from "@/components/common/Loader";
 
 const SignupForm = lazy(() => import("./SignupForm"));
 const LoginForm = lazy(() => import("./LoginForm"));
@@ -71,7 +72,7 @@ const AuthPage = () => {
             <Suspense
               fallback={
                 <div className="py-10 text-center text-sm text-text-muted">
-                  Loading...
+                  <Loader />
                 </div>
               }
             >

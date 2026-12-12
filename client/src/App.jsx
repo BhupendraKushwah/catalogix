@@ -1,7 +1,6 @@
-import { RouterProvider } from "react-router-dom";
-import router from "./routes";
-import axios from "./services/api/axios";
 import { Toaster } from "react-hot-toast";
+import AppRouter from "./routes";
+import AuthProvider from "./context/auth/AuthProvider";
 
 /* 
 -- add auth handler
@@ -10,8 +9,10 @@ import { Toaster } from "react-hot-toast";
 function App() {
   return (
     <>
-      <RouterProvider router={router} />
-      <Toaster />
+      <AuthProvider>
+        <AppRouter />
+        <Toaster />
+      </AuthProvider>
     </>
   );
 }
