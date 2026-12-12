@@ -1,4 +1,6 @@
-import AuthHandler from "../AuthHandler";
+import { lazy } from "react";
+
+const AuthHandler = lazy(() => import("../AuthHandler"));
 
 /** @type {import("react-router-dom").RouteObject[]} */
 const PrivateRoutes = [

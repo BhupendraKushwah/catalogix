@@ -9,8 +9,6 @@ export const generateAccessToken = async (
   useragent,
   rememberMe = false,
 ) => {
-  // Payload should contain minimal, non‑sensitive info
-
   const accessToken = generateRandomString(32);
   const refreshToken = generateRandomString(32);
 

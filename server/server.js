@@ -20,11 +20,15 @@ const app = express();
 
 const filepath = "server/server.js";
 
+const allowedOrigins = ["http://localhost:5173"];
+
 app.disable("etag");
 app.use(
   cors({
+    origin: allowedOrigins,
+    credentials: true,
     exposedHeaders: [
-      "vault",
+      "Authorization",
       "content-disposition",
       "retry-after",
       "ratelimit",

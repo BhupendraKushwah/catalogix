@@ -58,7 +58,7 @@ const login = async (req, res) => {
     if (!shop.isActive) {
       return res.status(HttpStatus.FORBIDDEN).send({
         success: false,
-        mmessage: Toasty.AUTH.SHOP_NOT_ACTIVE,
+        message: Toasty.AUTH.SHOP_NOT_ACTIVE,
       });
     }
 
@@ -80,7 +80,7 @@ const login = async (req, res) => {
     delete shopUser.password;
 
     return res.status(HttpStatus.OK).send({
-      STATUS: "OK",
+      success: true,
       user: shopUser,
       shop,
       token: accessToken,
@@ -93,4 +93,35 @@ const login = async (req, res) => {
   }
 };
 
-export default { login };
+const getSession = async (req, res, next) => {
+  try {
+    const user = await userDAO.findById(req.userId);
+
+    if (!user || !user.isActive) {
+      return res.status(HttpStatus.UNAUTHORIZED).json({
+        success: false,
+        message: Toasty.AUTH.USER_NOT_FOUND,
+      });
+    }
+
+    const shop = await shopDAO.findById(user.shopId);
+
+    if (!shop || !shop.isActive) {
+      return res.status(HttpStatus.UNAUTHORIZED).json({
+        success: false,
+        message: Toasty.SHOP.NOT_ACTIVE,
+      });
+    }
+
+    return res.status(HttpStatus.OK).json({
+      success: true,
+      message: Toasty.AUTH.USER_FETCHED,
+      user,
+      shop,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+export default { login, getSession };

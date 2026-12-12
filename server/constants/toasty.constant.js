@@ -22,6 +22,8 @@ const Toasty = {
     INVALID_ACCESS_TOKEN: "Invalid access token.",
     TOKEN_EXPIRED: "Session expired. Please login again.",
     INVALID_REFRESH_TOKEN: "Invalid or expired session. Please login again.",
+    USER_NOT_FOUND: "User not found.",
+    USER_FETCHED: "User session fetched successfully.",
     USER_NOT_ACTIVE: "Your account is inactive. Please contact the shop owner.",
     OWNER_NOT_ACTIVE:
       "Your account is inactive. Please contact the administrator.",

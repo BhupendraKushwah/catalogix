@@ -15,9 +15,9 @@ export const authenticate = async (req, res, next) => {
     const { useragent, clientIp } = req;
 
     if (!authorization?.startsWith("Bearer ")) {
-      return res.status(HttpStatus.UNAUTHORIZED).json({
+      return res.status(HttpStatus.UNAUTHORIZED).send({
         success: false,
-        message: Toasty.TOKEN.ACCESS_TOKEN_MISSING,
+        message: Toasty.AUTH.ACCESS_TOKEN_MISSING,
       });
     }
 
@@ -27,7 +27,7 @@ export const authenticate = async (req, res, next) => {
     if (!token) {
       return res.status(HttpStatus.UNAUTHORIZED).send({
         success: false,
-        message: Toasty.TOKEN.ACCESS_TOKEN_MISSING,
+        message: Toasty.AUTH.ACCESS_TOKEN_MISSING,
       });
     }
 
@@ -36,7 +36,7 @@ export const authenticate = async (req, res, next) => {
     if (!decoded?.token) {
       return res.status(HttpStatus.UNAUTHORIZED).json({
         success: false,
-        message: Toasty.TOKEN.INVALID_ACCESS_TOKEN,
+        message: Toasty.AUTH.INVALID_ACCESS_TOKEN,
       });
     }
 
@@ -48,7 +48,7 @@ export const authenticate = async (req, res, next) => {
     if (!loginTokenInfo) {
       return res.status(HttpStatus.UNAUTHORIZED).json({
         success: false,
-        message: Toasty.TOKEN.INVALID_ACCESS_TOKEN,
+        message: Toasty.AUTH.INVALID_ACCESS_TOKEN,
       });
     }
 
@@ -60,7 +60,7 @@ export const authenticate = async (req, res, next) => {
         success: false,
         message:
           shopUser.role === "OWNER"
-            ? Toasty.AUTH.USER_NOT_ACTIVE_OWNER
+            ? Toasty.AUTH.OWNER_NOT_ACTIVE
             : Toasty.AUTH.USER_NOT_ACTIVE,
       });
     }
@@ -78,13 +78,13 @@ export const authenticate = async (req, res, next) => {
       if (error?.name !== "TokenExpiredError") {
         return res.status(HttpStatus.UNAUTHORIZED).json({
           success: false,
-          message: Toasty.TOKEN.INVALID_ACCESS_TOKEN,
+          message: Toasty.AUTH.INVALID_ACCESS_TOKEN,
         });
       }
       if (!loginTokenInfo.refreshToken) {
         await loginTokenDAO.deleteById(loginTokenInfo?._id);
         return res.status(HttpStatus.UNAUTHORIZED).json({
-          message: Toasty.TOKEN.TOKEN_EXPIRED,
+          message: Toasty.AUTH.TOKEN_EXPIRED,
         });
       }
 
@@ -98,7 +98,7 @@ export const authenticate = async (req, res, next) => {
       ) {
         await loginTokenDAO.deleteById(loginTokenInfo?._id);
         return res.status(HttpStatus.UNAUTHORIZED).json({
-          message: Toasty.TOKEN.INVALID_REFRESH_TOKEN,
+          message: Toasty.AUTH.INVALID_REFRESH_TOKEN,
         });
       }
 
@@ -108,7 +108,7 @@ export const authenticate = async (req, res, next) => {
         refreshToken: newRefreshToken,
       } = await generateAccessToken(loginTokenInfo?.userId, useragent, true);
 
-      if(process.env.NODE_ENV === 'development') console.log(accessToken)
+      if (process.env.NODE_ENV === "development") console.log(accessToken);
       res.setHeader("Authorization", `Bearer ${accessToken}`);
 
       newLoginToken = createdLogintoken;
@@ -126,6 +126,7 @@ export const authenticate = async (req, res, next) => {
     }
 
     req.user = shopUser;
+    req.userId = shopUser._id;
     req.shop = shop;
 
     return next();

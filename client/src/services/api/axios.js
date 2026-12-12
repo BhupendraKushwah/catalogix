@@ -1,29 +1,32 @@
 import axios from "axios";
 
-const axiosInstance = axios.create({
-  baseURL: import.meta.env.VITE_API_BASE_URL,
-  timeout: 15000,
+axios.defaults.baseURL = import.meta.env.VITE_API_BASE_URL;
+axios.defaults.timeout = 15000;
+axios.defaults.withCredentials = true;
 
-  withCredentials: true,
+axios.defaults.headers.common["Accept"] = "application/json";
+axios.defaults.headers.common["Content-Type"] = "application/json";
 
-  headers: {
-    Accept: "application/json",
-    "Content-Type": "application/json",
-  },
+axios.interceptors.request.use((config) => {
+  const token = localStorage.getItem("accessToken");
+  if (token) {
+    config.headers.Authorization = `Bearer ${token}`;
+  }
+
+  return config;
 });
 
-// Request interceptor
-axiosInstance.interceptors.request.use(
-  (config) => {
-    return config;
+axios.interceptors.response.use(
+  (response) => {
+    const token = response.headers.authorization;
+
+    if (token?.startsWith("Bearer ")) {
+      localStorage.setItem("accessToken", token.split(" ")[1]);
+    }
+
+    return response;
   },
   (error) => Promise.reject(error),
 );
 
-// Response interceptor
-axiosInstance.interceptors.response.use(
-  (response) => response,
-  (error) => Promise.reject(error),
-);
-
-export default axiosInstance;
+export default axios;

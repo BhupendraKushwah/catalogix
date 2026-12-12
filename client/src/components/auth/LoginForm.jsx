@@ -2,13 +2,18 @@ import { useState } from "react";
 import { useForm } from "react-hook-form";
 import CustomInputField from "@/components/common/custom-fields/CustomInputField";
 import toasty from "@/utils/toasty.utils";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
+import axios from "@/services/api/axios";
+import useAuth from "@/context/auth/useAuth";
 
 const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const mobileRegex = /^[6-9]\d{9}$/;
 
 const LoginForm = () => {
   const [loading, setLoading] = useState(false);
+
+  const { updateAuth } = useAuth();
+  const navigate = useNavigate();
 
   const { handleSubmit, control, register } = useForm({
     mode: "onTouched",
@@ -25,24 +30,35 @@ const LoginForm = () => {
     try {
       const identifier = values.identifier.trim().replace(/\s/g, "");
 
-      const payload = {
-        emailId: identifier.includes("@")
-          ? identifier.toLowerCase()
-          : undefined,
-        mobile: identifier.includes("@") ? undefined : identifier,
+      const { data } = await axios.post("/auth/login", {
+        emailId: identifier.toLowerCase(),
         password: values.password,
         rememberMe: values.rememberMe,
-      };
+      });
 
-      // TODO: Connect login API.
-      console.log("Login payload:", payload);
+      if (!data.success) {
+        throw new Error(data.message || "Login failed.");
+      }
+
+      localStorage.setItem("accessToken", data.token);
+
+      updateAuth({
+        user: data.user,
+        shop: data.shop,
+        loading: false,
+      });
+
+      navigate("/", { replace: true });
     } catch (error) {
-      toasty.error(error.message || "Something went wrong.");
+      toasty.error(
+        error.response?.data?.message ||
+          error.message ||
+          "Something went wrong.",
+      );
     } finally {
       setLoading(false);
     }
   };
-
   return (
     <div className="w-full">
       <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-5">
