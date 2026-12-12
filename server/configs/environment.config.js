@@ -8,6 +8,9 @@ const requiredEnv = [
   "MAIL_USER",
   "MAIL_PASS",
   "MAIL_FROM",
+  "CLOUDINARY_CLOUD_NAME",
+  "CLOUDINARY_API_KEY",
+  "CLOUDINARY_API_SECRET",
 ];
 
 const missingEnv = requiredEnv.filter((key) => !process.env[key]?.trim());
