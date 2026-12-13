@@ -87,20 +87,10 @@ const AuthPage = () => {
           </div>
 
           <div className="mt-5">
-            <Suspense
-              fallback={
-                <div className="py-10">
-                  <Loader label="Just a moment" />
-                </div>
-              }
-            >
-              {activeTab === "signup" ? (
-                <SignupForm />
-              ) : activeTab === "login" ? (
-                <LoginForm />
-              ) : (
-                <ForgotPassword />
-              )}
+            <Suspense fallback={<Loader />}>
+              {activeTab === "login" && <LoginForm />}
+              {activeTab === "signup" && <SignupForm />}
+              {activeTab === "forgot" && <ForgotPassword />}
             </Suspense>
           </div>
         </div>

@@ -1,6 +1,6 @@
 /*
-  Catalogix logo: the "open eye"
-  A QR finder ring that is open on the right (so it reads as a C),
+  Dikhavo logo: the "D" scanner
+  Four small QR cells and a tall rounded bar form a D,
   with a coral dot in the middle (the scan point).
 
   <Logo />                            mark + name, on light backgrounds
@@ -21,19 +21,28 @@ const GAP = 3;
 const PITCH = CELL + GAP;
 const OFF = (64 - (2 * PITCH + CELL)) / 2;
 const SMALL = 2.4;
-const BIG = 6.4;
+const BAR = 10; // right-side radius of the tall bar
 
-const C_CELLS = [
+// [col, row] of the four-plus-one small cells on the left (centre is the dot)
+const LEFT_CELLS = [
   [0, 0],
   [1, 0],
-  [2, 0],
   [0, 1],
   [0, 2],
   [1, 2],
-  [2, 2],
 ];
-// only the outer corners of the ring are softened
-const BIG_CORNER = { "0,0": 0, "2,0": 1, "2,2": 2, "0,2": 3 }; // tl, tr, br, bl
+
+// every shape as [x, y, width, height, [tl, tr, br, bl]]
+const SHAPES = [
+  ...LEFT_CELLS.map(([c, r]) => [
+    OFF + c * PITCH,
+    OFF + r * PITCH,
+    CELL,
+    CELL,
+    [SMALL, SMALL, SMALL, SMALL],
+  ]),
+  [OFF + 2 * PITCH, OFF, CELL, 2 * PITCH + CELL, [SMALL, BAR, BAR, SMALL]],
+];
 
 const TONES = {
   dark: { tile: PLUM, ink: BLUSH, dot: CORAL, text: PLUM },
@@ -47,18 +56,11 @@ const TONES = {
   },
 };
 
-function cellPath(c, r) {
-  const x = OFF + c * PITCH;
-  const y = OFF + r * PITCH;
-  const s = CELL;
-  const rad = [SMALL, SMALL, SMALL, SMALL];
-  const big = BIG_CORNER[`${c},${r}`];
-  if (big !== undefined) rad[big] = BIG;
-  const [tl, tr, br, bl] = rad;
+function shapePath([x, y, w, h, [tl, tr, br, bl]]) {
   return (
-    `M${x + tl} ${y}H${x + s - tr}A${tr} ${tr} 0 0 1 ${x + s} ${y + tr}` +
-    `V${y + s - br}A${br} ${br} 0 0 1 ${x + s - br} ${y + s}` +
-    `H${x + bl}A${bl} ${bl} 0 0 1 ${x} ${y + s - bl}` +
+    `M${x + tl} ${y}H${x + w - tr}A${tr} ${tr} 0 0 1 ${x + w} ${y + tr}` +
+    `V${y + h - br}A${br} ${br} 0 0 1 ${x + w - br} ${y + h}` +
+    `H${x + bl}A${bl} ${bl} 0 0 1 ${x} ${y + h - bl}` +
     `V${y + tl}A${tl} ${tl} 0 0 1 ${x + tl} ${y}Z`
   );
 }
@@ -66,7 +68,7 @@ function cellPath(c, r) {
 export function LogoMark({
   size = 40,
   tone = "dark",
-  title = "Catalogix",
+  title = "Dikhavo",
   className = "",
 }) {
   const t = TONES[tone] || TONES.dark;
@@ -83,8 +85,8 @@ export function LogoMark({
       className={className}
     >
       {t.tile && <rect width="64" height="64" rx="16" fill={t.tile} />}
-      {C_CELLS.map(([c, r]) => (
-        <path key={`${c}${r}`} d={cellPath(c, r)} fill={t.ink} />
+      {SHAPES.map((s, i) => (
+        <path key={i} d={shapePath(s)} fill={t.ink} />
       ))}
       <circle cx={centre} cy={centre} r={CELL / 2} fill={t.dot} />
     </svg>
@@ -119,7 +121,7 @@ export default function Logo({
           color: t.text,
         }}
       >
-        Catalogix
+        Dikhavo
       </span>
     </span>
   );

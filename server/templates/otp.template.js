@@ -1,5 +1,5 @@
 const otpTemplate = (otp) => ({
-  subject: "Your Catalogix Verification Code",
+  subject: "Your Dikhavo Verification Code",
   html: `
     <div style="font-family: Arial, sans-serif; max-width: 480px; margin: auto;">
       <h2>Verify your email</h2>

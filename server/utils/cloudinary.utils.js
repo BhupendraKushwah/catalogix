@@ -1,6 +1,6 @@
 import cloudinary from "../configs/cloudinary.config.js";
 
-export const uploadImage = (buffer, folder = "catalogix") => {
+export const uploadImage = (buffer, folder = "dikhavo") => {
   return new Promise((resolve, reject) => {
     const stream = cloudinary.uploader.upload_stream(
       {

@@ -1,19 +1,25 @@
 export const PATHS = Object.freeze({
   LOGIN: "/login",
   PROFILE: "/profile",
+
   OWNER: {
     DASHBOARD: "/owner/dashboard",
-    USERS: "/owner/users",
-    REPORTS: "/owner/reports",
-    ITEMS: "/owner/items",
+    SHOP: "/owner/shop",
     CATEGORIES: "/owner/categories",
+    ITEMS: "/owner/items",
+    QR: "/owner/qr-code",
+    USERS: "/owner/team",
+    REPORTS: "/owner/analytics",
   },
+
   MANAGER: {
     DASHBOARD: "/manager/dashboard",
-    ITEMS: "/manager/items",
     CATEGORIES: "/manager/categories",
-    REPORTS: "/manager/reports",
+    ITEMS: "/manager/items",
+    QR: "/manager/qr-code",
+    REPORTS: "/manager/analytics",
   },
+
   STAFF: {
     DASHBOARD: "/staff/dashboard",
     ITEMS: "/staff/items",

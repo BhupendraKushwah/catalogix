@@ -1,43 +1,32 @@
-import { NavLink, Outlet } from "react-router-dom";
-import Loader, { QRSpinner } from "@/components/common/Loader";
-const navigation = [
-  { label: "Overview", path: "/dashboard" },
-  { label: "Categories", path: "/dashboard/categories" },
-  { label: "Catalog", path: "/dashboard/catalog" },
-];
+import { Suspense, useState, useCallback } from "react";
+import { Outlet } from "react-router-dom";
+import Sidebar from "@/components/navigation/Sidebar";
+import Loader from "@/components/common/Loader";
+import Header from "../components/navigation/Header";
 
-function DashboardLayout() {
+const DashboardLayout = () => {
+  const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+  const close = useCallback(() => setIsSidebarOpen(false), []);
+
   return (
-    <div className="flex min-h-screen bg-background">
-      <aside className="w-64 shrink-0 border-r border-rose-border bg-surface p-5">
-        <h1 className="text-2xl font-bold text-primary">Vyora</h1>
+    <div className="flex h-screen bg-blush">
+      <Sidebar isSidebarOpen={isSidebarOpen} onClose={close} />
 
-        <nav className="mt-8 space-y-2">
-          {navigation.map((item) => (
-            <NavLink
-              key={item.path}
-              to={item.path}
-              end={item.path === "/dashboard"}
-              className={({ isActive }) =>
-                `block rounded-lg px-4 py-3 text-sm font-medium transition ${
-                  isActive
-                    ? "bg-primary text-white"
-                    : "text-text-muted hover:bg-rose-light hover:text-primary"
-                }`
-              }
-            >
-              {item.label}
-            </NavLink>
-          ))}
-        </nav>
-      </aside>
+      <div className="flex min-w-0 flex-1 flex-col">
+        {/* Mobile top bar */}
+        <Header
+          isSidebarOpen={isSidebarOpen}
+          setIsSidebarOpen={setIsSidebarOpen}
+        />
 
-      <main className="min-w-0 flex-1 p-6">
-        <Loader fullScreen={false} label="Loading your menu" delay={200} />
-        <QRSpinner size={20} />
-      </main>
+        <main className="flex-1 overflow-y-auto p-4 lg:p-8">
+          <Suspense fallback={<Loader />}>
+            <Outlet />
+          </Suspense>
+        </main>
+      </div>
     </div>
   );
-}
+};
 
 export default DashboardLayout;

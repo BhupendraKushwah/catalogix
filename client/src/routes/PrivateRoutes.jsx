@@ -1,7 +1,9 @@
 import { lazy } from "react";
 import { ROLES } from "@/constants/roles.constant";
+import { PATHS } from "@/constants/routePaths";
 
 const AuthHandler = lazy(() => import("../AuthHandler"));
+const DashboardLayout = lazy(() => import("@/layouts/DashboardLayout"));
 const OwnerDashboard = lazy(() => import("@/pages/owner/Dashboard"));
 const ManagerDashboard = lazy(() => import("@/pages/manager/Dashboard"));
 const StaffDashboard = lazy(() => import("@/pages/staff/Dashboard"));
@@ -9,35 +11,62 @@ const StaffDashboard = lazy(() => import("@/pages/staff/Dashboard"));
 const PrivateRoutes = [
   {
     element: <AuthHandler requireAuth />,
-    children: [{ path: "/profile", element: <>Profile</> }],
+    children: [
+      {
+        element: <DashboardLayout />,
+        children: [{ path: PATHS.PROFILE, element: <>Profile</> }],
+      },
+    ],
   },
 
   // OWNER
   {
     element: <AuthHandler requireAuth allowedRoles={[ROLES.OWNER]} />,
     children: [
-      { path: "/owner/dashboard", element: <OwnerDashboard /> },
-      { path: "/owner/users", element: <>Users</> },
-      { path: "/owner/reports", element: <>Reports</> },
+      {
+        element: <DashboardLayout />,
+        children: [
+          { path: PATHS.OWNER.DASHBOARD, element: <OwnerDashboard /> },
+          { path: PATHS.OWNER.SHOP, element: <>Shop Profile</> },
+          { path: PATHS.OWNER.CATEGORIES, element: <>Categories</> },
+          { path: PATHS.OWNER.ITEMS, element: <>Items</> },
+          { path: PATHS.OWNER.QR, element: <>QR Code</> },
+          { path: PATHS.OWNER.USERS, element: <>Team</> },
+          { path: PATHS.OWNER.REPORTS, element: <>Analytics</> },
+        ],
+      },
     ],
   },
 
-  // OWNER + MANAGER (shared)
+  // MANAGER
   {
-    element: (
-      <AuthHandler requireAuth allowedRoles={[ROLES.OWNER, ROLES.MANAGER]} />
-    ),
+    element: <AuthHandler requireAuth allowedRoles={[ROLES.MANAGER]} />,
     children: [
-      { path: "/categories", element: <>Categories</> },
-      { path: "/items", element: <>Items</> },
-      { path: "/manager/dashboard", element: <ManagerDashboard /> },
+      {
+        element: <DashboardLayout />,
+        children: [
+          { path: PATHS.MANAGER.DASHBOARD, element: <ManagerDashboard /> },
+          { path: PATHS.MANAGER.CATEGORIES, element: <>Categories</> },
+          { path: PATHS.MANAGER.ITEMS, element: <>Items</> },
+          { path: PATHS.MANAGER.QR, element: <>QR Code</> },
+          { path: PATHS.MANAGER.REPORTS, element: <>Analytics</> },
+        ],
+      },
     ],
   },
 
   // STAFF
   {
     element: <AuthHandler requireAuth allowedRoles={[ROLES.STAFF]} />,
-    children: [{ path: "/staff/dashboard", element: <StaffDashboard /> }],
+    children: [
+      {
+        element: <DashboardLayout />,
+        children: [
+          { path: PATHS.STAFF.DASHBOARD, element: <StaffDashboard /> },
+          { path: PATHS.STAFF.ITEMS, element: <>Items</> },
+        ],
+      },
+    ],
   },
 ];
 

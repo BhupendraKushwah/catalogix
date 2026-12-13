@@ -44,6 +44,11 @@ const userSchema = new mongoose.Schema(
       type: String,
       trim: true,
     },
+    theme: {
+      type: String,
+      enum: ["LIGHT", "DARK"],
+      default: "LIGHT",
+    },
     role: {
       type: String,
       enum: ["OWNER", "MANAGER", "STAFF"],

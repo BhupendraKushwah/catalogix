@@ -1,10 +1,10 @@
-import { useState } from "react";
+import { lazy, useState } from "react";
 import { useForm } from "react-hook-form";
 import CustomInputField from "@/components/common/custom-fields/CustomInputField";
 import toasty from "@/utils/toasty.utils";
 import { Link, useNavigate } from "react-router-dom";
 import axios from "@/services/api/axios";
-import OtpModal from "./OtpModal";
+const OtpModal = lazy(() => import("./OtpModal"));
 
 const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const mobileRegex = /^[6-9]\d{9}$/;

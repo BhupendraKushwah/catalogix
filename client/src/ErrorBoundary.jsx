@@ -19,7 +19,7 @@ const CHUNK_ERROR =
 const NETWORK_ERROR =
   /Failed to fetch|NetworkError|Network request failed|Load failed|ERR_INTERNET_DISCONNECTED|ERR_NETWORK/i;
 
-const RELOAD_KEY = "catalogix:chunk-reload-at";
+const RELOAD_KEY = "dikhavo:chunk-reload-at";
 const RELOAD_WINDOW_MS = 10_000; // is time me dobara auto-reload nahi (infinite loop se bachne ke liye)
 
 const makeErrorId = () => Date.now().toString(36).toUpperCase().slice(-6);
@@ -125,7 +125,7 @@ export const StatusBanner = ({ online: onlineProp, update: updateProp }) => {
           </h1>
 
           <p className="mt-3 text-sm text-text-muted">
-            Check your internet connection. Catalogix will reconnect
+            Check your internet connection. Dikhavo will reconnect
             automatically when you are back online.
           </p>
 
@@ -151,7 +151,7 @@ export const StatusBanner = ({ online: onlineProp, update: updateProp }) => {
           </h1>
 
           <p className="mt-3 text-sm text-text-muted">
-            A new version of Catalogix is available. Reload the page to continue
+            A new version of Dikhavo is available. Reload the page to continue
             using the latest version.
           </p>
 
@@ -232,7 +232,7 @@ const COPY = {
   },
   chunk: {
     title: "New version available",
-    text: "Catalogix was updated. Loading the latest version...",
+    text: "Dikhavo was updated. Loading the latest version...",
   },
   network: {
     title: "Connection problem",
@@ -372,7 +372,7 @@ export const ErrorFallback = ({
 
   const text =
     kind === "chunk" && reloadBlocked
-      ? "Catalogix was updated. Please reload the page to continue."
+      ? "Dikhavo was updated. Please reload the page to continue."
       : copy.text;
 
   return (
