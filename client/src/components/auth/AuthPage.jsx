@@ -1,6 +1,7 @@
 import { lazy, Suspense } from "react";
 import { useLocation } from "react-router-dom";
 import Loader from "@/components/common/Loader";
+import Logo from "@/components/common/Logo";
 
 const SignupForm = lazy(() => import("./SignupForm"));
 const LoginForm = lazy(() => import("./LoginForm"));
@@ -19,13 +20,7 @@ const AuthPage = () => {
     <main className="grid min-h-dvh grid-cols-1 bg-background lg:h-dvh lg:min-h-0 lg:grid-cols-[5fr_6fr] lg:overflow-hidden">
       {/* Branding Section */}
       <aside className="flex flex-col justify-between gap-10 rounded-b-2xl bg-(--color-primary) px-6 py-7 text-background sm:px-10 sm:py-10 lg:sticky lg:top-0 lg:h-screen lg:rounded-none lg:px-11">
-        <div className="flex items-center gap-3">
-          <span className="flex size-9 items-center justify-center rounded-xl bg-accent text-(--color-primary)">
-            <i className="ph ph-qr-code text-xl" />
-          </span>
-
-          <span className="text-xl text-white font-bold">QR Catalog</span>
-        </div>
+        <Logo tone="light" size={36} />
 
         <div className="max-w-md">
           <p className="text-xs font-bold tracking-[0.16em] text-accent">
@@ -71,8 +66,8 @@ const AuthPage = () => {
           <div className="mt-5">
             <Suspense
               fallback={
-                <div className="py-10 text-center text-sm text-text-muted">
-                  <Loader />
+                <div className="py-10">
+                  <Loader label="Just a moment" />
                 </div>
               }
             >

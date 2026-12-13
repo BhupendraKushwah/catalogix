@@ -5,6 +5,7 @@ import toasty from "@/utils/toasty.utils";
 import { Link, useNavigate } from "react-router-dom";
 import axios from "@/services/api/axios";
 import useAuth from "@/context/auth/useAuth";
+import { QRSpinner } from "@/components/common/Loader";
 
 const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const mobileRegex = /^[6-9]\d{9}$/;
@@ -118,7 +119,7 @@ const LoginForm = () => {
           disabled={loading}
           className="w-full rounded-xl bg-accent px-4 py-3.5 text-sm font-bold text-primary transition hover:brightness-95 disabled:cursor-not-allowed disabled:opacity-60"
         >
-          {loading ? "Please wait..." : "Login"}
+          {loading ? <QRSpinner size={20} tone="light" /> : "Login"}
         </button>
 
         <div className="flex items-center gap-3 text-xs text-text-muted">
