@@ -3,23 +3,49 @@ import shopController from "../controllers/shop.controller.js";
 import { authenticate } from "../middlewares/auth.middleware.js";
 import authorizeRoles from "../middlewares/role.middleware.js";
 import validateShop from "../middlewares/shop.middleware.js";
+import { ROLES } from "../constants/roles.constant.js";
 
 const router = express.Router();
 
-// Public registration
+// Public
 router.post("/register", shopController.createShop);
 
-// Authenticated OWNER routes
-router.use(authenticate, authorizeRoles("OWNER"), validateShop);
+// Sab neeche ke routes authenticated
+router.use(authenticate, validateShop);
 
-// Items
-router.post("/items", shopController.createShopItems);
+// OWNER + MANAGER
+router.get(
+  "/categories",
+  authorizeRoles(ROLES.OWNER, ROLES.MANAGER, ROLES.STAFF),
+  shopController.getCategories,
+);
 
-// Categories
-router.post("/categories", shopController.createCategory);
-router.get("/categories", shopController.getCategories);
-router.put("/categories/reorder", shopController.updateCategoryOrder);
-router.patch("/categories/:categoryId", shopController.updateCategory);
-router.delete("/categories/:categoryId", shopController.deleteCategory);
+// OWNER only
+router.post(
+  "/categories",
+  authorizeRoles(ROLES.OWNER),
+  shopController.createCategory,
+);
+router.put(
+  "/categories/reorder",
+  authorizeRoles(ROLES.OWNER),
+  shopController.updateCategoryOrder,
+);
+router.patch(
+  "/categories/:categoryId",
+  authorizeRoles(ROLES.OWNER),
+  shopController.updateCategory,
+);
+router.delete(
+  "/categories/:categoryId",
+  authorizeRoles(ROLES.OWNER),
+  shopController.deleteCategory,
+);
+
+router.post(
+  "/items",
+  authorizeRoles(ROLES.OWNER, ROLES.MANAGER),
+  shopController.createShopItems,
+);
 
 export default router;

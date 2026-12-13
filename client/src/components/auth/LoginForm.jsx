@@ -6,6 +6,7 @@ import { Link, useNavigate } from "react-router-dom";
 import axios from "@/services/api/axios";
 import useAuth from "@/context/auth/useAuth";
 import { QRSpinner } from "@/components/common/Loader";
+import { ROLE_HOME } from "@/constants/roles.constant";
 
 const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const mobileRegex = /^[6-9]\d{9}$/;
@@ -50,7 +51,7 @@ const LoginForm = () => {
       });
 
       toasty.success(data.message);
-      navigate("/", { replace: true });
+      navigate(ROLE_HOME[data.user.role], { replace: true });
     } catch (error) {
       toasty.error(
         error.response?.data?.message ||

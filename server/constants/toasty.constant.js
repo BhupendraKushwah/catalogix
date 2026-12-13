@@ -30,6 +30,7 @@ const Toasty = {
       "Your account is inactive. Please contact the administrator.",
     SHOP_NOT_ACTIVE: "This shop is inactive. Please contact the administrator.",
     LOGIN_SUCCESS: "Login successfully.",
+    FORBIDDEN: "You don't have permission to perform this action",
   },
 
   SHOP: {

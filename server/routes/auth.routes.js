@@ -7,12 +7,11 @@ import { authenticate } from "../middlewares/auth.middleware.js";
 
 router.post("/login", authLimiter, authController.login);
 router.post("/send-otp", authController.sendOTP);
-router.post("/verify-otp", authController.verifyOTP);
+router.post("/verify-otp", authLimiter, authController.verifyOTP);
 router.get("/me", authenticate, authController.getSession);
 
-/* ------------------ FORGOT PASSWORD ----------- */
 router.post("/forgot-password", authController.forgotPassword);
-router.post("/verify-reset-otp", authController.verifyResetOTP);
-router.post("/reset-password", authController.resetPassword);
+router.post("/verify-reset-otp", authLimiter, authController.verifyResetOTP);
+router.post("/reset-password", authLimiter, authController.resetPassword);
 
 export default router;

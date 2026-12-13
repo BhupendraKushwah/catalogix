@@ -10,8 +10,9 @@ import PublicRoutes from "./PublicRoutes";
 import PrivateRoutes from "./PrivateRoutes";
 import Loader from "@/components/common/Loader";
 import { RouterErrorBoundary } from "@/ErrorBoundary";
+import { ROLE_HOME } from "@/constants/roles.constant";
 
-const createAppRouter = (isAuthenticated) => {
+const createAppRouter = (isAuthenticated, user) => {
   const routes = isAuthenticated ? PrivateRoutes : PublicRoutes;
 
   return createBrowserRouter([
@@ -22,7 +23,10 @@ const createAppRouter = (isAuthenticated) => {
         {
           path: "*",
           element: (
-            <Navigate to={isAuthenticated ? "/dashboard" : "/login"} replace />
+            <Navigate
+              to={isAuthenticated ? ROLE_HOME[user?.role] : "/login"}
+              replace
+            />
           ),
         },
       ],
@@ -30,21 +34,21 @@ const createAppRouter = (isAuthenticated) => {
   ]);
 };
 
-const AppRoutes = ({ isAuthenticated }) => {
+const AppRoutes = ({ isAuthenticated, user }) => {
   const router = useMemo(
-    () => createAppRouter(isAuthenticated),
-    [isAuthenticated],
+    () => createAppRouter(isAuthenticated, user),
+    [isAuthenticated, user?.role],
   );
 
   return <RouterProvider router={router} />;
 };
 
 const AppRouter = () => {
-  const { isAuthenticated, loading } = useAuth();
+  const { isAuthenticated, loading, user } = useAuth();
 
   if (loading) return <Loader />;
 
-  return <AppRoutes isAuthenticated={isAuthenticated} />;
+  return <AppRoutes isAuthenticated={isAuthenticated} user={user} />;
 };
 
 export default AppRouter;

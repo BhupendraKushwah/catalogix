@@ -101,12 +101,11 @@ const login = async (req, res) => {
       res.clearCookie("refresh_token", { path: "/" });
     }
 
-    const userData = shopUser.toObject();
-    delete userData.password;
+    delete shopUser.password;
 
     return res.status(HttpStatus.OK).json({
       success: true,
-      user: userData,
+      user: shopUser,
       shop,
       token: accessToken,
       message: Toasty.AUTH.LOGIN_SUCCESS,
