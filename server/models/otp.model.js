@@ -18,9 +18,15 @@ const otpSchema = new mongoose.Schema(
       default: 0,
       min: 0,
     },
+    purpose: {
+      type: String,
+      enum: ["SIGNUP", "PASSWORD_RESET"],
+      required: true,
+    },
     resendAttempts: {
       type: Number,
       default: 0,
+      min: 0,
     },
     lastSentAt: {
       type: Date,
@@ -38,7 +44,10 @@ const otpSchema = new mongoose.Schema(
   },
 );
 
-otpSchema.index({ email: 1 }, { unique: true });
+// One OTP per email per purpose
+otpSchema.index({ email: 1, purpose: 1 }, { unique: true });
+
+// Automatically remove expired OTP records
 otpSchema.index({ expiresAt: 1 }, { expireAfterSeconds: 0 });
 
 export default mongoose.model("OTP", otpSchema);

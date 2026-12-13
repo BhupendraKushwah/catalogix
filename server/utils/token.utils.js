@@ -62,8 +62,8 @@ export const verifyToken = (token) => {
   }
 };
 
-export const generateEmailVerificationToken = (email) =>
-  JWT.sign({ email, purpose: "EMAIL_VERIFICATION" }, process.env.ACCESS_TOKEN_SECRET, {
+export const generateEmailVerificationToken = (email, purpose) =>
+  JWT.sign({ email, purpose }, process.env.ACCESS_TOKEN_SECRET, {
     expiresIn: "10m",
   });
 

@@ -108,7 +108,7 @@ const LoginForm = () => {
           <button
             type="button"
             className="text-xs font-semibold text-link sm:text-sm"
-            onClick={() => toasty.info("Password reset is coming soon.")}
+            onClick={() => navigate("/forgot-password")}
           >
             Forgot password?
           </button>

@@ -10,4 +10,9 @@ router.post("/send-otp", authController.sendOTP);
 router.post("/verify-otp", authController.verifyOTP);
 router.get("/me", authenticate, authController.getSession);
 
+/* ------------------ FORGOT PASSWORD ----------- */
+router.post("/forgot-password", authController.forgotPassword);
+router.post("/verify-reset-otp", authController.verifyResetOTP);
+router.post("/reset-password", authController.resetPassword);
+
 export default router;

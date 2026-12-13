@@ -5,6 +5,7 @@ import Logo from "@/components/common/Logo";
 
 const SignupForm = lazy(() => import("./SignupForm"));
 const LoginForm = lazy(() => import("./LoginForm"));
+const ForgotPassword = lazy(() => import("./ForgotPassword"));
 
 const features = [
   "Update items and prices anytime without changing your QR code",
@@ -12,9 +13,37 @@ const features = [
   "Direct customer connections through Call and WhatsApp buttons",
 ];
 
+const AUTH_PAGE = {
+  "/signup": "signup",
+  "/login": "login",
+  "/forgot-password": "forgot-password",
+};
+
 const AuthPage = () => {
   const location = useLocation();
-  const activeTab = location.pathname === "/signup" ? "signup" : "login";
+  const activeTab = AUTH_PAGE[location.pathname];
+
+  const getTitle = () => {
+    switch (activeTab) {
+      case "login":
+        return "Welcome Back";
+      case "forgot-password":
+        return "Reset Your Password";
+      default:
+        return "Create Your Digital Catalog";
+    }
+  };
+
+  const getDescription = () => {
+    switch (activeTab) {
+      case "login":
+        return "Sign in to manage your shop catalog and keep your business up to date.";
+      case "forgot-password":
+        return "Enter your email and we’ll send you a secure code to create a new password.";
+      default:
+        return "Set up your shop in just a few minutes and get your unique QR code.";
+    }
+  };
 
   return (
     <main className="grid min-h-dvh grid-cols-1 bg-background lg:h-dvh lg:min-h-0 lg:grid-cols-[5fr_6fr] lg:overflow-hidden">
@@ -51,16 +80,10 @@ const AuthPage = () => {
         <div className="my-auto w-full max-w-110">
           <div aria-live="polite">
             <h1 className="text-3xl font-bold leading-tight text-text-primary">
-              {activeTab === "login"
-                ? "Welcome Back"
-                : "Create Your Digital Catalog"}
+              {getTitle()}
             </h1>
 
-            <p className="mt-2 text-sm text-text-muted">
-              {activeTab === "login"
-                ? "Sign in to manage your shop catalog and keep your business up to date."
-                : "Set up your shop in just a few minutes and get your unique QR code."}
-            </p>
+            <p className="mt-2 text-sm text-text-muted">{getDescription()}</p>
           </div>
 
           <div className="mt-5">
@@ -71,7 +94,13 @@ const AuthPage = () => {
                 </div>
               }
             >
-              {activeTab === "signup" ? <SignupForm /> : <LoginForm />}
+              {activeTab === "signup" ? (
+                <SignupForm />
+              ) : activeTab === "login" ? (
+                <LoginForm />
+              ) : (
+                <ForgotPassword />
+              )}
             </Suspense>
           </div>
         </div>

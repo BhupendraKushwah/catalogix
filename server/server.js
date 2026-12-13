@@ -47,13 +47,21 @@ if (["development", "test"].includes(process.env.NODE_ENV))
 
 app.set("trust proxy", 1);
 
-app.use(globalLimiter); // Global Limiter
+app.use(globalLimiter);
 app.use("/api", Route);
 
 app.use((req, res) => {
+  const isDev = process.env.NODE_ENV === "development";
+
   res.status(404).json({
     success: false,
-    message: "Route not found",
+    message: isDev
+      ? `Route not found: ${req.method} ${req.originalUrl}`
+      : "The requested resource was not found.",
+    ...(isDev && {
+      path: req.originalUrl,
+      method: req.method,
+    }),
   });
 });
 

@@ -21,6 +21,7 @@ const Toasty = {
     ACCESS_TOKEN_MISSING: "Access token is required.",
     INVALID_ACCESS_TOKEN: "Invalid access token.",
     TOKEN_EXPIRED: "Session expired. Please login again.",
+    INVALID_TOKEN: "Invalid or expired reset token.",
     INVALID_REFRESH_TOKEN: "Invalid or expired session. Please login again.",
     USER_NOT_FOUND: "User not found.",
     USER_FETCHED: "User session fetched successfully.",
@@ -91,8 +92,17 @@ const Toasty = {
 
     REQUIRED: "Verification code is required.",
     EMAIL_REQUIRED: "Email address is required.",
-  },
 
+    FORGOT_OTP_SENT: "If an account exists, a code has been sent.",
+  },
+  PASSWORD: {
+    PASSWORD_MISMATCH: "Password and confirm password do not match.",
+    WEAK_PASSWORD:
+      "Password must be at least 8 characters long and include uppercase, lowercase, number, and special character.",
+    PASSWORD_SAME_AS_OLD:
+      "New password cannot be the same as your current password.",
+    PASSWORD_RESET_SUCCESS: "Your password has been reset successfully.",
+  },
   EMAIL: {
     INVALID: "Please provide a valid email address.",
     ALREADY_EXISTS: "Email address is already registered.",
